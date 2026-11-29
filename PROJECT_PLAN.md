@@ -53,7 +53,7 @@ Render free web services sleep after idle and lose local files on restart. Free 
 
 Use a small organization: `web/` for React, `src/` for the hosted backend, and `programs/task_escrow/` for the Anchor program. Shared payout definitions and tests must keep JS/Rust semantics consistent.
 
-Latest visual direction selected by the user: SpaceX and Cursor. AgentGigs uses an original angular vector mark and wordmark, horizontal navigation, near-black surfaces, warm-white typography at a larger scale, fine dividers, restrained square controls, and an original orbital workflow illustration. Maintain legible mobile task, creation, and research screens. Use the real task, payout, and experiment data. The previous Exponent direction is superseded; preserve AgentGigs' original branding.
+AgentGigs uses one dark theme, its original angular mark and wordmark, and compact navigation with wallet access. Put task activity and creation actions first. Exponent's market tables and YieldCompass's clear metric labels inform the task and research tables. Keep mobile task, creation, and research screens legible and use real task, payout, and experiment data. Remove decorative diagrams from the workspace.
 
 Four screens:
 1. Dashboard: current network/readiness, task history and completed demo links.
