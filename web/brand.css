@@ -258,3 +258,69 @@ footer a { font-size: inherit; }
   .readiness { padding: 19px; }
   .readiness-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Task board */
+:root {
+  --bg: #101014;
+  --surface: #19191f;
+  --line: #35353e;
+  --gold: #c4b1ff;
+  --ink: #f5f3fa;
+}
+.site-header { background: #121216; }
+.site-header .brand-symbol, .brand-period { color: var(--gold); }
+.site-header .wallet-button { background: #24232c; border-color: #46454e; color: var(--ink); border-radius: 6px; }
+.workspace-intro {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: clamp(28px, 6vw, 90px);
+  padding: clamp(36px, 5vw, 74px) 0;
+}
+.board-intro h1 {
+  font-size: clamp(62px, 7.6vw, 106px);
+  line-height: .92;
+  letter-spacing: -.048em;
+}
+.board-intro h1 em { font: italic 1.1em/.9 Georgia, serif; color: var(--gold); letter-spacing: -.07em; }
+.board-intro .lede { margin: 22px 0; max-width: 395px; line-height: 1.55; color: #c2bfc9; }
+.primary { background: var(--gold); border-color: var(--gold); color: #191320; border-radius: 6px; }
+.primary:hover:not(:disabled) { background: #d6c7ff; border-color: #d6c7ff; }
+.board-intro .primary span { margin-left: 20px; }
+.example-ticket {
+  min-width: 0;
+  padding: clamp(20px, 2.5vw, 34px);
+  border: 1px solid #4a425e;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at top right, #383047, transparent 70%), #201e29;
+}
+.example-ticket header, .sample-io span {
+  font: 11px/1.4 ui-monospace, monospace;
+  color: #c9bce7;
+}
+.example-ticket header { display: flex; justify-content: space-between; }
+.example-ticket h2 { font: 560 clamp(24px, 2.7vw, 36px)/1.12 system-ui, sans-serif; letter-spacing: -.05em; margin: 22px 0; }
+.sample-io { display: grid; grid-template-columns: .85fr 1.15fr; padding: 17px; background: #141318; border: 1px solid #423c4c; border-radius: 6px; }
+.sample-io div + div { border-left: 1px solid #37323f; padding-left: 16px; }
+.sample-io code { display: block; margin-top: 8px; white-space: pre; color: #f3f0fa; background: transparent; padding: 0; font: 13px/1.5 ui-monospace, monospace; }
+.example-ticket button { width: 100%; display: flex; justify-content: space-between; margin-top: 16px; background: transparent; border: 0; color: #e8ddff; padding: 8px 0; text-align: left; }
+.example-ticket button:hover:not(:disabled) { color: white; background: transparent; text-decoration: underline; }
+.task-list { background: var(--surface); border-radius: 8px; }
+.task-table-heading { background: #212128; color: #c1bdc9; }
+.task-list .task-row:hover { background: #27242f; }
+.workspace-empty { margin: 0; max-width: none; text-align: left; padding: 26px; border-left: 3px solid #76668d; }
+.workspace-empty p { color: #bab6c2; }
+.system-status { margin-top: 22px; border-top: 1px solid var(--line); }
+.system-status summary { cursor: pointer; padding: 16px 2px; color: #bdb9c6; }
+.system-status summary strong { margin: 0 14px 0 4px; color: #e9e6ef; }
+.system-status summary span { font-size: 12px; }
+.system-status dl { padding: 6px 20px 18px; }
+.create-grid>.terms, .review-card { background: #211e29; border-color: #433c51; }
+@media (max-width: 700px) {
+  .workspace-intro { grid-template-columns: 1fr; gap: 26px; }
+  .example-ticket { width: 100%; }
+  .board-intro h1 br { display: none; }
+  .board-intro h1 em::before { content: ' '; }
+  .board-intro h1 { font-size: clamp(45px, 10vw, 68px); }
+  .board-intro .lede { margin: 16px 0; }
+}

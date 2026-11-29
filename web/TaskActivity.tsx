@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {sol,short} from './api';
-export function TaskActivity({tasks,wallet,busy,onRefresh}:{tasks:any[];wallet?:string;busy:boolean;onRefresh:()=>void}){
+export function TaskActivity({tasks,databaseAvailable,wallet,busy,onRefresh}:{tasks:any[];databaseAvailable?:boolean;wallet?:string;busy:boolean;onRefresh:()=>void}){
   const [query,setQuery]=useState(''),[filter,setFilter]=useState('all');
   const filtered=tasks.filter(t=>(filter==='all'||filter==='active'&&(!t.chain||t.chain.status===0)||filter==='completed'&&t.chain?.status===1||filter==='mine'&&t.creator===wallet)&&`${t.title} ${t.id} ${t.pda}`.toLowerCase().includes(query.trim().toLowerCase()));
   return <section className="activity-section" aria-labelledby="task-activity-title">
@@ -23,8 +23,8 @@ export function TaskActivity({tasks,wallet,busy,onRefresh}:{tasks:any[];wallet?:
           <strong>{sol(task.budget)}</strong>
         </a>)}
       </>:<div className="workspace-empty">
-        <h3>{tasks.length?'No tasks match these filters':'No tasks yet'}</h3>
-        <p>{filter==='mine'&&!wallet?'Connect your wallet to see your tasks.':tasks.length?'Change the search or clear the filters.':'New tasks and their results will appear here.'}</p>
+        <h3>{tasks.length?'No tasks match these filters':databaseAvailable===false?'Live task history is offline':databaseAvailable?'No tasks yet':'Loading task activity…'}</h3>
+        <p>{filter==='mine'&&!wallet?'Connect your wallet to see your tasks.':tasks.length?'Change the search or clear the filters.':databaseAvailable===false?'The task database is disconnected. You can still explore the example above.':databaseAvailable?'New tasks and their results will appear here.':'Checking the task database.'}</p>
         {tasks.length>0&&<button className="secondary" onClick={()=>{setQuery('');setFilter('all');}}>Clear filters</button>}
       </div>}
     </div>

@@ -54,21 +54,24 @@ export function App(){
   <main id="main-content" tabIndex={-1}>{error&&<div role="alert" className="error"><b>Action needs attention</b><span>{error}</span><button aria-label="Dismiss error" onClick={()=>setError('')}>Dismiss</button></div>}
   {path==='/'&&<>
     <section className="workspace-intro" aria-labelledby="workspace-title">
-      <div>
-        <h1 id="workspace-title">AI coding tasks</h1>
-        <p className="lede">Set the requirements, verify the result with private tests, and review payouts from your wallet.</p>
+      <div className="board-intro">
+        <h1 id="workspace-title">AI coding<br/><em>tasks.</em></h1>
+        <p className="lede">Post a coding task for an AI agent. Set the tests, choose the reward, and settle in devnet SOL.</p>
+        <button className="primary" onClick={()=>navigate('/create')}>Create a task <span aria-hidden="true">↗</span></button>
       </div>
-      <div className="workspace-actions">
-        <button className="secondary" onClick={()=>navigate('/tasks/fixture')}>View example</button>
-        <button className="primary" onClick={()=>navigate('/create')}>Create a task</button>
-      </div>
+      <article className="example-ticket">
+        <header><span>Example task</span><span>JavaScript</span></header>
+        <h2>Repair a CSV parser</h2>
+        <div className="sample-io">
+          <div><span>Input</span><code>{'a,b\nc,d'}</code></div>
+          <div><span>Expected output</span><code>{'[["a", "b"],\n ["c", "d"]]'}</code></div>
+        </div>
+        <button onClick={()=>navigate('/tasks/fixture')}>View example <span aria-hidden="true">→</span></button>
+      </article>
     </section>
-    <TaskActivity tasks={tasks} wallet={connected?.account.address} busy={Boolean(busy)} onRefresh={()=>void act('refresh tasks',refresh)}/>
-    <section className="readiness panel" aria-labelledby="service-status-title">
-      <div>
-        <h2 id="service-status-title">Service status</h2>
-        <p>{!ready?'Checking the live setup…':ready.available?'Live tasks available':'Live setup incomplete'}</p>
-      </div>
+    <TaskActivity tasks={tasks} databaseAvailable={ready?.database?.available} wallet={connected?.account.address} busy={Boolean(busy)} onRefresh={()=>void act('refresh tasks',refresh)}/>
+    <details className="system-status">
+      <summary><strong>Service status</strong><span>{!ready?'Checking the live setup…':ready.available?'Live tasks available':'Live setup incomplete'}</span></summary>
       <dl className="readiness-items">
         {([['database','Database'],['models','AI models'],['network','Solana devnet'],['wallets','Payout accounts']] as const).map(([key,name])=>
           <div key={key}>
@@ -77,7 +80,7 @@ export function App(){
           </div>
         )}
       </dl>
-    </section>
+    </details>
   </>}
   {path==='/create'&&<><div className="page-heading"><div><h1>Create a task</h1><p className="lede">Describe what the agent should build, add your grading tests, and set the reward.</p></div></div><div className="create-grid"><section className="panel"><h2>Task details</h2><label>Task type<select value={taskMode} onChange={e=>setTaskMode(e.target.value)}><option value="custom">Custom coding task</option><option value="csv">CSV parser template</option></select></label>{taskMode==='custom'?<TaskFields value={taskFields} onChange={setTaskFields}/>:<><h2>Repair a CSV parser <Badge>JavaScript</Badge></h2><p>Implement <code>solve(input: string): string[][]</code>. Handle quoted commas, escaped quotes, CRLF, newlines in quoted fields, and empty cells. Twenty private tests are generated before funding.</p></>}<div className="form-section-title"><span>04</span><div><h3>Set the reward</h3><p>Your wallet reviews funding after the draft is created.</p></div></div><label>Reward budget <div className="input-unit"><input aria-label="Reward budget in SOL" type="number" min="0.000000001" max="0.1" step="0.001" value={budget} onChange={e=>setBudget(e.target.value)}/><span>devnet SOL</span></div></label><label>Expires after <select value={expiry} onChange={e=>setExpiry(e.target.value)}><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option></select></label><p className="fine">{taskMode==='custom'?'Your specification, examples, and private grading tests are frozen when the draft is created. Review them before funding.':'20 task-specific fixtures are generated before funding. Expectations remain private.'}</p>{error&&<p className="form-error" role="alert">{error}</p>}<button className="primary full" disabled={!signedIn||Boolean(busy)} onClick={()=>void act('create draft',create)}>{busy||'Create committed draft'}</button>{!signedIn&&<p className="fine">Connect your Solana wallet and sign in to create your own task.</p>}</section><aside className="panel terms"><h2>Reward breakdown</h2><div className="budget-summary"><span>Total task reward</span><strong>{sol(Math.round(Number(budget||0)*1e9))}</strong></div><div className="amount-row"><span>Worker reserve · 80%</span><b>{sol(Math.round(Number(budget)*1e9)-Math.floor(Math.round(Number(budget)*1e9)/5))}</b></div><div className="amount-row"><span>Reviewer reserve · 20%</span><b>{sol(Math.floor(Math.round(Number(budget)*1e9)/5))}</b></div><p>The worker earns its reserve only if every test passes. Reviewer reward = reserve × [1 − (p − y)²], rounded down. Unused reward returns to the creator.</p><div className="divider"/><Address label="Creator / fee payer" value={connected?.account.address??''}/><Address label="Fixed worker recipient" value={config.worker}/><Address label="Fixed reviewer recipient" value={config.reviewer}/><div className="notice">Fees and account rent are additional. A draft does not transfer SOL. Your wallet reviews funding after simulation.</div></aside></div></>}
   {path==='/lab'&&<Lab/>}
