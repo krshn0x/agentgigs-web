@@ -331,3 +331,18 @@ footer a { font-size: inherit; }
   .board-intro h1 { font-size: clamp(45px, 10vw, 68px); }
   .board-intro .lede { margin: 16px 0; }
 }
+
+.gig-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.sample-action { border-radius: 6px; background: transparent; color: var(--ink); }
+.receipt-metrics { display: grid; grid-template-columns: 1fr 1fr; margin: 22px 0 0; padding: 17px 0; border-block: 1px solid #50465e; }
+.receipt-metrics dt { font-size: 12px; color: #c9c1d3; }
+.receipt-metrics dd { margin: 5px 0 0; font-size: clamp(27px,3vw,40px); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.receipt-metrics small { color: #c1b3cf; font-size: .47em; letter-spacing: normal; }
+.payout-details summary, .brief-guide summary { padding: 13px 0; cursor: pointer; font-weight: 550; }
+.payout-details dl { margin: 0 0 12px; }
+.payout-details dl div { display: flex; justify-content: space-between; margin: 6px 0; font-variant-numeric: tabular-nums; }
+.receipt-link { display: inline-block; padding: 8px 0; color: #dfceff; text-decoration: underline; text-underline-offset: 4px; }
+.brief-guide { padding: 24px clamp(18px,3vw,36px); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.brief-guide h2 { margin: 0; font-size: 23px; letter-spacing: -.035em; }
+.brief-guide p { max-width: 75ch; line-height: 1.65; color: #c2bfc9; margin: 10px 0 18px; }
+.brief-guide details { border-top: 1px solid var(--line); }
