@@ -1,13 +1,13 @@
 # AgentGigs on Vercel
 
-The migration repository is https://github.com/krshn0x/agentgigs-web. The existing Render service is preserved until the Vercel deployment and database migration are verified.
+The production app is https://agentgigs.vercel.app and its source is https://github.com/krshn0x/agentgigs-web. The existing Render service holds the original task records until those records are migrated.
 
 Import the repository root into Vercel on the existing Hobby team. `vercel.json` builds the Vite frontend into `dist`, routes `/api/*` and `/health` to the Node API, and includes the isolated QuickJS worker and WASM dependencies. Use Node 24.x with Fluid Compute and the configured 300-second maximum duration. AI work is registered with `waitUntil`; database pools are attached to Vercel's lifecycle. A new runner recovers interrupted jobs only after acquiring the global database advisory lock. Never run startup recovery on every cold start.
 
 ## Required production environment
 
 - `DATABASE_URL`: a TLS PostgreSQL **direct/session** connection. Transaction-mode poolers are incompatible with the session advisory runner lock. The old Render internal hostname cannot be reached from Vercel.
-- `OPENROUTER_API_KEY`: set privately in Vercel; never use a `VITE_` variable.
+- `OPENROUTER_API_KEY`: add as a Production secret in Vercel. Redeploy to apply changes, then check `/api/readiness` for `FREE_MODEL_CATALOG_VERIFIED`.
 - `WORKER_PAYOUT_ADDRESS`, `REVIEWER_PAYOUT_ADDRESS`, `PROGRAM_ID`: the public devnet payout and program addresses. The creator address comes from the wallet that signs in through the browser.
 - `WORKER_MODEL` and `REVIEWER_MODEL`: `nvidia/nemotron-3.5-lightning:free` (availability is checked live; there is no paid fallback).
 - `SOLANA_RPC_URL`: `https://api.devnet.solana.com`.
