@@ -300,6 +300,13 @@ footer a { font-size: inherit; }
 }
 .example-ticket header { display: flex; justify-content: space-between; }
 .example-ticket h2 { font: 560 clamp(24px, 2.7vw, 36px)/1.12 system-ui, sans-serif; letter-spacing: -.05em; margin: 22px 0; }
+.example-description { color: #c9c3d3; line-height: 1.55; margin: -8px 0 18px; }
+.task-guide { padding: 22px 0; border-top: 1px solid var(--line); }
+.task-guide h2 { font-size: 22px; letter-spacing: -.03em; margin: 0 0 18px; }
+.task-guide dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 36px; margin: 0; }
+.task-guide dt { color: var(--ink); font-weight: 600; }
+.task-guide dd { color: #c2bfc9; margin: 6px 0 0; line-height: 1.6; }
+@media (max-width: 700px) { .task-guide dl { grid-template-columns: 1fr; } }
 .sample-io { display: grid; grid-template-columns: .85fr 1.15fr; padding: 17px; background: #141318; border: 1px solid #423c4c; border-radius: 6px; }
 .sample-io div + div { border-left: 1px solid #37323f; padding-left: 16px; }
 .sample-io code { display: block; margin-top: 8px; white-space: pre; color: #f3f0fa; background: transparent; padding: 0; font: 13px/1.5 ui-monospace, monospace; }
