@@ -60,3 +60,13 @@ test('task workspace filters and structured case editors work',async({page})=>{
   await page.goto('/');await expect(page.getByRole('link',{name:/Alpha parse/})).toBeVisible();await page.getByRole('button',{name:'Completed',exact:true}).click();await expect(page.getByRole('link',{name:/Alpha parse/})).toHaveCount(0);await expect(page.getByRole('link',{name:/Beta normalize/})).toBeVisible();await page.getByRole('button',{name:'All tasks',exact:true}).click();await page.getByRole('searchbox',{name:'Search tasks'}).fill('alpha');await expect(page.getByRole('link',{name:/Beta normalize/})).toHaveCount(0);await expect(page.getByRole('link',{name:/Alpha parse/})).toBeVisible();await page.screenshot({path:'artifacts/task-workspace-desktop.png',fullPage:true});
   await page.goto('/#/create');await page.getByRole('button',{name:'Add example',exact:true}).click();await page.getByLabel('example 2 input',{exact:true}).fill('sample');await page.getByLabel('example 2 expected result',{exact:true}).fill('"result"');await expect(page.getByText('2 / 5 examples',{exact:true})).toBeVisible();await page.getByRole('button',{name:'Remove example 2'}).click();await expect(page.getByText('1 / 5 examples',{exact:true})).toBeVisible();await page.getByRole('button',{name:'Add test',exact:true}).click();await expect(page.getByLabel('test 4 input',{exact:true})).toBeVisible();await page.getByRole('button',{name:'Remove test 4'}).click();await expect(page.getByLabel('test 4 input',{exact:true})).toHaveCount(0);
 });
+
+test('a visitor can customize a gig brief from the overview', async ({page}) => {
+  await page.goto('/');
+  await page.getByRole('button', {name:'Validation', exact:true}).click();
+  await expect(page.getByRole('heading', {name:'Check an inventory SKU'})).toBeVisible();
+  await page.getByRole('button', {name:'Use this brief'}).click();
+  await expect(page.getByLabel('Task title')).toHaveValue('Check an inventory SKU');
+  await expect(page.getByLabel('example 1 input')).toHaveValue('BOX-0042');
+  await expect(page.getByLabel('test 1 expected result')).toHaveValue('false');
+});

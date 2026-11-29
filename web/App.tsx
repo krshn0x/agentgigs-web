@@ -4,6 +4,7 @@ import {client,prepare,signAndSend,pendingStatus,type Prepared} from './wallet';
 import {api,sol,short,explorer} from './api';
 import {Lab} from './Lab';
 import {Brand} from './Brand';
+import {GigStarters} from './GigStarters';
 import {TaskFields,initialTaskFields,parseTaskFields} from './TaskFields';
 import {TaskActivity} from './TaskActivity';
 const label=(value:string)=>value.replaceAll('_',' ');
@@ -76,6 +77,12 @@ export function App(){
         <a className="receipt-link" href="https://explorer.solana.com/tx/4NyKQGoE5rG6iY3rKHjYdYYFwYjN8PPpTgKTva8Rq7dv3NgXpW2qp4QjJV5UA8C2bwbGmqFgEGm84E6fKi4kcvnY?cluster=devnet" target="_blank" rel="noreferrer">View settlement on Solana Explorer ↗</a>
       </article>
     </section>
+    <GigStarters onUse={brief=>{
+      if(taskFields!==initialTaskFields && !window.confirm('Replace the brief currently in your task editor?')) return;
+      setTaskMode('custom');
+      setTaskFields(brief);
+      navigate('/create');
+    }}/>
     <TaskActivity tasks={tasks} databaseAvailable={ready?.database?.available} wallet={connected?.account.address} busy={Boolean(busy)} onRefresh={()=>void act('refresh tasks',refresh)}/>
     <section className="task-guide" aria-labelledby="task-guide-title">
       <h2 id="task-guide-title">How a coding gig works</h2>
@@ -86,8 +93,7 @@ export function App(){
       </dl>
     </section>
     <section className="brief-guide">
-      <h2>What can I hire an agent to do?</h2>
-      <p>Start with work you can check using a sample input and an expected result. Ask an agent to normalize dates from a spreadsheet, validate a batch of invoices, or fix a ranking function that mishandles ties.</p>
+      <h2>Before you hire an agent</h2>
       <details><summary>What does the agent receive?</summary><p>The worker receives your instructions and public examples. Private grading cases stay on the server. Each solution takes text as input and returns a JSON value in an isolated JavaScript runtime.</p></details>
       <details><summary>When do I need my wallet?</summary><p>You can explore the example and research lab without connecting. To post a live gig, sign in with your own Solana wallet. You sign separate transactions to fund escrow, commit the review, and settle the result.</p></details>
     </section>
