@@ -21,7 +21,8 @@ test('real Postgres auth, idempotency, pipeline, quotas and recovery',async t=>{
     const states=new Map();let modelCalls=[];
     const chain={address:async()=> (await generateKeyPairSigner()).address,read:async task=>states.get(task.id)??null,signature:async()=>{throw new Error('Unverified signatures rejected');},readiness:async()=>({available:false,code:'TEST_CHAIN_FIXTURE'})};
     const service=new TaskService(store,chain,config,{model:async role=>{modelCalls.push(role);return role==='worker'?{source,metadata:{returnedModel:'TEST_FIXTURE'}}:{probabilityBps:8500,explanation:'TEST FIXTURE REVIEW',metadata:{returnedModel:'TEST_FIXTURE'}};},modelCheck:async()=>({available:true})});
-    server=createApp({config,store,chain,service});await new Promise(r=>server.listen(15440,'127.0.0.1',r));
+    const backgroundJobs=[];
+    server=createApp({config,store,chain,service,background:job=>backgroundJobs.push(job)});await new Promise(r=>server.listen(15440,'127.0.0.1',r));
     let cookie='';let n=0;
     async function request(path,body,key,options={}){const response=await fetch(config.origin+'/api'+path,{method:body===undefined?'GET':'POST',headers:{Origin:config.origin,'Content-Type':'application/json','Idempotency-Key':key??`integration-key-${++n}`,Cookie:cookie,...options.headers},body:body===undefined?undefined:JSON.stringify(body)});return {status:response.status,body:await response.json(),cookie:response.headers.get('set-cookie')};}
     async function login(){const ch=await request('/auth/challenge',{wallet:operator});assert.equal(ch.status,200);const sig=sign(null,Buffer.from(ch.body.message),keys.privateKey).toString('base64');const key=`verify-request-${++n}`;const auth=await request('/auth/verify',{id:ch.body.id,signature:sig},key);assert.equal(auth.status,200);cookie=auth.cookie.split(';')[0];const retry=await request('/auth/verify',{id:ch.body.id,signature:sig},key);assert.equal(retry.status,200);assert.equal(retry.cookie,auth.cookie);return {challenge:ch.body,signature:sig};}
@@ -43,7 +44,7 @@ test('real Postgres auth, idempotency, pipeline, quotas and recovery',async t=>{
     await t.test('unfunded run rejected; verified state advances actual sandbox fixture pipeline',async()=>{
       assert.equal((await request(`/tasks/${task.id}/run`,{})).status,409);
       states.set(task.id,{status:0,reviewCommitted:false});const funded=await request(`/tasks/${task.id}/reconcile`,{});assert.equal(funded.body.stage,'funded');
-      assert.equal((await request(`/tasks/${task.id}/run`,{})).status,202);await Promise.all([...service.jobs]);
+      assert.equal((await request(`/tasks/${task.id}/run`,{})).status,202);assert.equal(backgroundJobs.length,1);assert.ok(backgroundJobs[0] instanceof Promise);await Promise.all(backgroundJobs);
       let saved=await store.get(task.id);assert.equal(saved.stage,'review_ready');assert.deepEqual(modelCalls,['worker','reviewer']);
       assert.equal((await request(`/tasks/${task.id}/evaluate`,{})).status,409);
       states.set(task.id,{status:0,reviewCommitted:true,solutionHash:hash(source),probabilityBps:8000});assert.equal((await request(`/tasks/${task.id}/evaluate`,{})).status,409);
@@ -59,7 +60,7 @@ test('real Postgres auth, idempotency, pipeline, quotas and recovery',async t=>{
       const other=(await request('/tasks',{budget:10,expiryMinutes:30})).body;states.set(other.id,{status:0,reviewCommitted:false});await request(`/tasks/${other.id}/reconcile`,{});
       await store.pool.query('INSERT INTO live_attempts(task_id) SELECT $1 FROM generate_series(1,6)',[other.id]);assert.equal((await request(`/tasks/${other.id}/run`,{})).status,429);
       await store.pool.query('DELETE FROM live_attempts');
-      await store.update(other.id,t=>{t.source=source;t.solutionHash=hash(source);t.stage='reviewer_running';});await store.recover();assert.equal((await store.get(other.id)).stage,'interrupted');
+      await store.update(other.id,t=>{t.source=source;t.solutionHash=hash(source);t.stage='reviewer_running';});
       modelCalls=[];assert.equal((await request(`/tasks/${other.id}/run`,{})).status,202);await Promise.all([...service.jobs]);assert.deepEqual(modelCalls,['reviewer']);assert.equal((await store.get(other.id)).source,source);
       const reloaded=new Store('postgresql://orbit_test:local-test-only@127.0.0.1:15439/postgres');try{assert.ok((await reloaded.get(task.id)).report.allPass);}finally{await reloaded.close();}
     });

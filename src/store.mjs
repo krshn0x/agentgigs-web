@@ -16,6 +16,6 @@ export class Store {
     const result=await fn(c);await c.query('INSERT INTO idempotency(key,fingerprint,response,status) VALUES($1,$2,$3,$4)',[key,fingerprint,result.body,result.status??200]);return result;
   });}
   async acquireRunner(){invariant(this.pool,'DATABASE_NOT_CONFIGURED',503);const c=await this.pool.connect();const locked=(await c.query('SELECT pg_try_advisory_lock(8719915) AS locked')).rows[0].locked;if(!locked){c.release();throw new AppError('LIVE_RUN_ALREADY_ACTIVE',409);}return {client:c,release:async()=>{try{await c.query('SELECT pg_advisory_unlock(8719915)');}finally{c.release();}}};}
-  async recover(){const lock=await this.acquireRunner();try{await this.pool.query(`UPDATE tasks SET data=jsonb_set(jsonb_set(data,'{stage}','"interrupted"'),'{error}','"INTERRUPTED_EXPLICIT_RETRY_REQUIRED"') WHERE data->>'stage' IN ('worker_running','reviewer_running','evaluating')`);}finally{await lock.release();}}
+  async recover(lockedClient){const lock=lockedClient?null:await this.acquireRunner();try{await (lockedClient??lock.client).query(`UPDATE tasks SET data=jsonb_set(jsonb_set(data,'{stage}','"interrupted"'),'{error}','"INTERRUPTED_EXPLICIT_RETRY_REQUIRED"') WHERE data->>'stage' IN ('worker_running','reviewer_running','evaluating')`);}finally{await lock?.release();}}
   async close(){await this.pool?.end();}
 }

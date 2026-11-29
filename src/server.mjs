@@ -14,8 +14,14 @@ import {runLab} from '../shared/lab.mjs';
 
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.json':'application/json'};
 const draftSchema=z.object({budget:z.number().int().min(1).max(100_000_000).default(10_000_000),expiryMinutes:z.number().int().min(5).max(1440).default(30),custom:customTaskSchema.optional()}).strict();
-async function readBody(req){let body='';for await(const chunk of req){body+=chunk;invariant(Buffer.byteLength(body)<=40000,'REQUEST_TOO_LARGE',413);}try{return JSON.parse(body||'{}');}catch{throw new AppError('INVALID_JSON',400);}}
-export function createApp({config,store,chain,service}){
+async function readBody(req){
+  let body='',parsed;try{parsed=req.body;}catch{throw new AppError('INVALID_JSON',400);}
+  if(parsed!==undefined){body=typeof parsed==='string'?parsed:Buffer.isBuffer(parsed)?parsed.toString():JSON.stringify(parsed);}
+  else{for await(const chunk of req){body+=chunk;invariant(Buffer.byteLength(body)<=40000,'REQUEST_TOO_LARGE',413);}}
+  invariant(Buffer.byteLength(body)<=40000,'REQUEST_TOO_LARGE',413);
+  try{return JSON.parse(body||'{}');}catch{throw new AppError('INVALID_JSON',400);}
+}
+export function createHandler({config,store,chain,service,background}){
   let modelStatus,modelCheckedAt=0;
   async function readiness(){
     const db=store.pool?await store.pool.query('SELECT 1').then(()=>({available:true})).catch(()=>({available:false,code:'DATABASE_UNAVAILABLE'})):{available:false,code:'DATABASE_NOT_CONFIGURED'};
@@ -24,7 +30,7 @@ export function createApp({config,store,chain,service}){
     const wallets=network.available?await chain.recipients().catch(e=>({available:false,code:e.code??'WALLETS_UNAVAILABLE'})):{available:false,code:'WALLETS_OR_PROGRAM_NOT_READY'};
     return {available:db.available&&network.available&&modelStatus.available&&wallets.available,database:db,network,models:modelStatus,wallets,mode:'devnet',operator:config.operator,worker:config.worker,reviewer:config.reviewer,programId:config.programId};
   }
-  return http.createServer(async(req,res)=>{
+  return async(req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
     // QuickJS WASM runs server-side. Browser has no inline scripts.
     res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https: wss:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
@@ -66,11 +72,11 @@ export function createApp({config,store,chain,service}){
             invariant(match,'ROUTE_NOT_FOUND',404);const [,id,action]=match;invariant((await store.get(id,c)).creator===wallet,'TASK_CREATOR_ONLY',403);
             if(action==='reconcile'){const input=z.object({signature:z.string().max(90).optional(),action:z.enum(['create_task','record_review','settle_task','cancel_task','refund_expired']).optional()}).strict().parse(body);return {body:await service.reconcile(id,input.signature,input.action,c),status:200};}
             z.object({}).strict().parse(body);
-            if(action==='run'){lock=await store.acquireRunner();launchTask=await service.reserveRun(id,c);return {body:publicTask(launchTask),status:202};}
+            if(action==='run'){lock=await store.acquireRunner();await store.recover(lock.client);launchTask=await service.reserveRun(id,c);return {body:publicTask(launchTask),status:202};}
             if(action==='evaluate')return {body:await service.grade(id,c),status:200};
             throw new AppError('ROUTE_NOT_FOUND',404);
           });
-          if(launchTask){service.launch(launchTask,lock);lock=null;}
+          if(launchTask){const job=service.launch(launchTask,lock);lock=null;background?.(job);}
           if(path==='/api/auth/logout')res.setHeader('Set-Cookie',cookie('',config.origin,true));
           return send(out.status,out.body);
         }finally{if(lock)await lock.release();}
@@ -82,8 +88,9 @@ export function createApp({config,store,chain,service}){
       try{if(!(await stat(file)).isFile())file=resolve(root,'index.html');}catch{file=resolve(root,'index.html');}
       const data=await readFile(file);res.writeHead(200,{'Content-Type':types[extname(file)]??'application/octet-stream','Cache-Control':extname(file)==='.html'?'no-cache':'public, max-age=3600'});res.end(method==='HEAD'?undefined:data);
     }catch(error){const known=error instanceof AppError;const validation=error instanceof z.ZodError;const status=known?error.status:validation?400:503;send(status,{error:known?error.code:validation?'INVALID_INPUT':'SERVICE_UNAVAILABLE',...(validation?{details:error.issues.slice(0,5).map(i=>`${i.path.join('.')}: ${i.message}`)}:{})});if(!known&&!validation)console.error(JSON.stringify({event:'request_error',code:'SERVICE_UNAVAILABLE'}));}
-  });
+  };
 }
+export function createApp(options){return http.createServer(createHandler(options));}
 export async function start(){
   const config=readConfig(),store=new Store(config.databaseUrl),chain=new Chain(config),service=new TaskService(store,chain,config);
   if(store.pool){await store.migrate();await store.recover();}

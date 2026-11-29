@@ -49,7 +49,7 @@ export class TaskService {
     await this.store.put(task,c);return task;
   }
   launch(task,lock){
-    const job=this.execute(task).catch(()=>{}).finally(async()=>{await lock.release();this.jobs.delete(job);});this.jobs.add(job);
+    const job=this.execute(task).catch(()=>{}).finally(async()=>{try{await lock.release();}finally{this.jobs.delete(job);}});this.jobs.add(job);return job;
   }
   async execute(task){
     try {

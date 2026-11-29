@@ -2,6 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readConfig} from '../src/config.mjs';
 
+test('Vercel uses the production alias or isolated preview origin without trusting request headers',()=>{
+  const env={VERCEL_ENV:'production',VERCEL_PROJECT_PRODUCTION_URL:'agentgigs-web.vercel.app',VERCEL_URL:'agentgigs-web-build.vercel.app'};
+  assert.equal(readConfig(env).origin,'https://agentgigs-web.vercel.app');
+  assert.equal(readConfig({...env,VERCEL_ENV:'preview'}).origin,'https://agentgigs-web-build.vercel.app');
+  assert.equal(readConfig({...env,APP_ORIGIN:'https://gigs.example.com'}).origin,'https://gigs.example.com');
+  assert.throws(()=>readConfig({...env,VERCEL_PROJECT_PRODUCTION_URL:'example.com/untrusted'}));
+});
+
 test('Render assigned HTTPS origin is used when APP_ORIGIN is absent or empty',()=>{
   const assigned='https://orbit-tasks-example.onrender.com';
   assert.equal(readConfig({RENDER_EXTERNAL_URL:assigned}).origin,assigned);

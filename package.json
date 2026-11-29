@@ -1,10 +1,10 @@
 {
-  "name": "orbit-tasks",
+  "name": "agentgigs",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=24"
+    "node": "24.x"
   },
   "scripts": {
     "dev": "node --env-file-if-exists=.env src/server.mjs",
@@ -23,6 +23,7 @@
     "@solana/kit-plugin-rpc": "0.23.0",
     "@solana/kit-plugin-wallet": "0.23.0",
     "@solana/react": "8.6.0",
+    "@vercel/functions": "3.12.0",
     "pg": "^8.16.3",
     "quickjs-emscripten": "^0.31.0",
     "react": "19.3.1",
