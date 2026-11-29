@@ -19,8 +19,6 @@ services:
         sync: false
       - key: OPENROUTER_API_KEY
         sync: false
-      - key: OPERATOR_WALLET_ADDRESS
-        sync: false
       - key: WORKER_PAYOUT_ADDRESS
         sync: false
       - key: REVIEWER_PAYOUT_ADDRESS

@@ -6,7 +6,7 @@ import {evaluate} from './evaluator.mjs';
 import {payouts} from '../shared/payout.mjs';
 export class TaskService {
   constructor(store,chain,config,options={}){Object.assign(this,{store,chain,config});this.model=options.model??callModel;this.grader=options.grader??evaluate;this.modelCheck=options.modelCheck??checkModels;this.jobs=new Set();}
-  async draft(input,c,creator=this.config.operator){
+  async draft(input,c,creator){
     const {config}=this;
     invariant([creator,config.worker,config.reviewer,config.programId].every(isAddress),'WALLETS_OR_PROGRAM_NOT_CONFIGURED',503);
     invariant(new Set([creator,config.worker,config.reviewer]).size===3,'RECIPIENTS_MUST_BE_DISTINCT',503);

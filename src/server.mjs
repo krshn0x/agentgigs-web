@@ -28,7 +28,7 @@ export function createHandler({config,store,chain,service,background}){
     const network=await chain.readiness().catch(e=>({available:false,code:e.code??'DEVNET_UNAVAILABLE'}));
     if(Date.now()-modelCheckedAt>60000){modelStatus=await checkModels(config).catch(e=>({available:false,code:e.code??'MODEL_UNAVAILABLE'}));modelCheckedAt=Date.now();}
     const wallets=network.available?await chain.recipients().catch(e=>({available:false,code:e.code??'WALLETS_UNAVAILABLE'})):{available:false,code:'WALLETS_OR_PROGRAM_NOT_READY'};
-    return {available:db.available&&network.available&&modelStatus.available&&wallets.available,database:db,network,models:modelStatus,wallets,mode:'devnet',operator:config.operator,worker:config.worker,reviewer:config.reviewer,programId:config.programId};
+    return {available:db.available&&network.available&&modelStatus.available&&wallets.available,database:db,network,models:modelStatus,wallets,mode:'devnet',worker:config.worker,reviewer:config.reviewer,programId:config.programId};
   }
   return async(req,res)=>{
     res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');res.setHeader('X-Frame-Options','DENY');
@@ -39,10 +39,10 @@ export function createHandler({config,store,chain,service,background}){
       const url=new URL(req.url,config.origin),path=url.pathname,method=req.method;
       if(path==='/health')return send(200,{ok:true});
       if(method==='GET'&&path==='/api/readiness')return send(200,await readiness());
-      if(method==='GET'&&path==='/api/config')return send(200,{operator:config.operator,worker:config.worker,reviewer:config.reviewer,programId:config.programId,network:'devnet'});
+      if(method==='GET'&&path==='/api/config')return send(200,{worker:config.worker,reviewer:config.reviewer,programId:config.programId,network:'devnet'});
       if(method==='GET'&&path==='/api/lab')return send(200,runLab());
       if(method==='GET'&&path==='/api/fixture')return send(200,JSON.parse(await readFile(new URL('../fixtures/public-task.json',import.meta.url),'utf8')));
-      if(method==='GET'&&path==='/api/session'){let wallet=null;try{wallet=await requireWalletSession(req,store,config);}catch{}return send(200,{wallet});}
+      if(method==='GET'&&path==='/api/session'){let wallet=null;try{wallet=await requireWalletSession(req,store);}catch{}return send(200,{wallet});}
       if(method==='GET'&&path==='/api/tasks')return send(200,{tasks:(await store.list()).map(publicTask)});
       const match=/^\/api\/tasks\/([0-9a-f-]{36})(?:\/(reconcile|run|evaluate|settlement))?$/.exec(path);
       if(method==='GET'&&match&&!match[2])return send(200,publicTask(await store.get(match[1])));
@@ -61,9 +61,9 @@ export function createHandler({config,store,chain,service,background}){
         }
         if(path==='/api/auth/verify'){
           const input=z.object({id:z.uuid(),signature:z.string().max(100)}).strict().parse(body);
-          const token=await store.transaction(c=>verifyChallenge(c,input.id,input.signature,null,key));res.setHeader('Set-Cookie',cookie(token,config.origin));return send(200,{wallet:(await store.pool.query('SELECT wallet FROM challenges WHERE id=$1',[input.id])).rows[0].wallet});
+          const token=await store.transaction(c=>verifyChallenge(c,input.id,input.signature,key));res.setHeader('Set-Cookie',cookie(token,config.origin));return send(200,{wallet:(await store.pool.query('SELECT wallet FROM challenges WHERE id=$1',[input.id])).rows[0].wallet});
         }
-        const wallet=await requireWalletSession(req,store,config);
+        const wallet=await requireWalletSession(req,store);
         let lock,launchTask;
         try {
           const out=await store.idempotent(`${wallet}:${key}`,fingerprint,async c=>{

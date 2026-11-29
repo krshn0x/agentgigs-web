@@ -8,7 +8,7 @@ Import the repository root into Vercel on the existing Hobby team. `vercel.json`
 
 - `DATABASE_URL`: a TLS PostgreSQL **direct/session** connection. Transaction-mode poolers are incompatible with the session advisory runner lock. The old Render internal hostname cannot be reached from Vercel.
 - `OPENROUTER_API_KEY`: set privately in Vercel; never use a `VITE_` variable.
-- `OPERATOR_WALLET_ADDRESS`, `WORKER_PAYOUT_ADDRESS`, `REVIEWER_PAYOUT_ADDRESS`, `PROGRAM_ID`: the existing public devnet addresses.
+- `WORKER_PAYOUT_ADDRESS`, `REVIEWER_PAYOUT_ADDRESS`, `PROGRAM_ID`: the public devnet payout and program addresses. The creator address comes from the wallet that signs in through the browser.
 - `WORKER_MODEL` and `REVIEWER_MODEL`: `nvidia/nemotron-3.5-lightning:free` (availability is checked live; there is no paid fallback).
 - `SOLANA_RPC_URL`: `https://api.devnet.solana.com`.
 

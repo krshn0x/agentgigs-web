@@ -141,7 +141,7 @@ No solver, Python service, or real model call is needed for this finite enumerat
 5. Lab and reproducible exports (about 45 minutes).
 6. Deployment checks, tests, demo recording and documentation (about 45 minutes).
 
-Environment: DATABASE_URL, OPENROUTER_API_KEY, worker/reviewer model IDs, APP_ORIGIN, OPERATOR_WALLET_ADDRESS, WORKER_PAYOUT_ADDRESS, REVIEWER_PAYOUT_ADDRESS, devnet RPC URL, deployed program ID. Secrets remain server-side. No payment card or paid fallback assumed.
+Environment: DATABASE_URL, OPENROUTER_API_KEY, worker/reviewer model IDs, APP_ORIGIN, WORKER_PAYOUT_ADDRESS, REVIEWER_PAYOUT_ADDRESS, devnet RPC URL, deployed program ID. The creator comes from the browser wallet session. Secrets remain server-side. No payment card or paid fallback assumed.
 
 Test coverage:
 - Program authority, state/deadline checks, immutable recipients, payout arithmetic/rounding, rent reserve, total budget, success/failure, cancel/expiry and double settlement.

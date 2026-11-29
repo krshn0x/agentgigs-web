@@ -11,10 +11,9 @@ export async function challenge(store,wallet,origin,c){
   await c.query('INSERT INTO challenges(id,wallet,message,expires_at,session_nonce) VALUES($1,$2,$3,$4,$5)',[id,wallet,message,expires,randomBytes(32).toString('hex')]);
   return {id,message,expiresAt:expires.toISOString()};
 }
-export async function verifyChallenge(c,id,signature,operator,idempotencyKey){
+export async function verifyChallenge(c,id,signature,idempotencyKey){
   const row=(await c.query('SELECT * FROM challenges WHERE id=$1 FOR UPDATE',[id])).rows[0];
   invariant(row&&row.session_nonce&&new Date(row.expires_at)>new Date(),'CHALLENGE_INVALID_OR_EXPIRED',401);
-  if(operator)invariant(row.wallet===operator,'OPERATOR_ONLY',403);
   // Repeating the exact accepted request can restore its cookie; a new key is a replay.
   const token=createHmac('sha256',row.session_nonce).update(signature).digest('hex');
   if(row.consumed){invariant(row.verify_key===idempotencyKey&&row.signature_hash===hash(signature),'CHALLENGE_INVALID_OR_EXPIRED',401);const session=(await c.query('SELECT token_hash FROM sessions WHERE token_hash=$1 AND expires_at>now()',[hash(token)])).rows[0];invariant(session,'SESSION_EXPIRED_OR_LOGGED_OUT',401);return token;}
@@ -27,7 +26,7 @@ export async function verifyChallenge(c,id,signature,operator,idempotencyKey){
 }
 export function cookie(token,origin,clear=false){return `orbit_session=${clear?'':token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${clear?0:7200}${origin.startsWith('https://')?'; Secure':''}`;}
 export function tokenFrom(req){return /(?:^|;\s*)orbit_session=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie??'')?.[1];}
-export async function requireWalletSession(req,store,config){
+export async function requireWalletSession(req,store){
   const token=tokenFrom(req);invariant(token&&store.pool,'AUTH_REQUIRED',401);
   const row=(await store.pool.query('SELECT wallet FROM sessions WHERE token_hash=$1 AND expires_at>now()',[hash(token)])).rows[0];
   invariant(row?.wallet&&isAddress(row.wallet),'AUTH_REQUIRED',401);return row.wallet;

@@ -18,7 +18,6 @@ An ignored `.env` has been created from `.env.example`. Fill it privately; never
 | --- | --- |
 | `DATABASE_URL` | Postgres connection string for the selected environment |
 | `OPENROUTER_API_KEY` | Private key with access to the pinned free model |
-| `OPERATOR_WALLET_ADDRESS` | Public creator wallet that signs in and funds tasks |
 | `WORKER_PAYOUT_ADDRESS` | Distinct public worker recipient |
 | `REVIEWER_PAYOUT_ADDRESS` | Distinct public reviewer recipient |
 | `PROGRAM_ID` | Address of the deployed escrow build, verified on devnet |

@@ -13,10 +13,10 @@ async function check(fn,fallback){
 async function main(){
   let config;
   try{config=readConfig();}catch{console.log(JSON.stringify({available:false,code:'INVALID_CONFIGURATION'},null,2));process.exitCode=1;return;}
-  const required={DATABASE_URL:config.databaseUrl,OPENROUTER_API_KEY:config.openrouterKey,OPERATOR_WALLET_ADDRESS:config.operator,WORKER_PAYOUT_ADDRESS:config.worker,REVIEWER_PAYOUT_ADDRESS:config.reviewer,PROGRAM_ID:config.programId};
+  const required={DATABASE_URL:config.databaseUrl,OPENROUTER_API_KEY:config.openrouterKey,WORKER_PAYOUT_ADDRESS:config.worker,REVIEWER_PAYOUT_ADDRESS:config.reviewer,PROGRAM_ID:config.programId};
   const missing=Object.entries(required).filter(([,value])=>!value).map(([key])=>key);
-  const walletValues=[config.operator,config.worker,config.reviewer];
-  const validWallets=walletValues.every(isAddress)&&new Set(walletValues).size===3;
+  const walletValues=[config.worker,config.reviewer];
+  const validWallets=walletValues.every(isAddress)&&new Set(walletValues).size===2;
   const store=new Store(config.databaseUrl),chain=new Chain(config);
   try{
     const [build,database,models,network]=await Promise.all([

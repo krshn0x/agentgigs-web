@@ -12,12 +12,12 @@ test('real Postgres auth, idempotency, pipeline, quotas and recovery',async t=>{
     await pg.initialise();await pg.start();
     store=new Store('postgresql://orbit_test:local-test-only@127.0.0.1:15439/postgres');await store.migrate();
     await t.test('read-only preflight recognizes the migrated schema without printing credentials',async()=>{
-      const env={...process.env,DATABASE_URL:'postgresql://orbit_test:local-test-only@127.0.0.1:15439/postgres',OPENROUTER_API_KEY:'',OPERATOR_WALLET_ADDRESS:'',WORKER_PAYOUT_ADDRESS:'',REVIEWER_PAYOUT_ADDRESS:'',PROGRAM_ID:'',APP_ORIGIN:'http://localhost:3000',WORKER_MODEL:'qwen/qwen3-coder:free',REVIEWER_MODEL:'qwen/qwen3-coder:free'};
+      const env={...process.env,DATABASE_URL:'postgresql://orbit_test:local-test-only@127.0.0.1:15439/postgres',OPENROUTER_API_KEY:'',WORKER_PAYOUT_ADDRESS:'',REVIEWER_PAYOUT_ADDRESS:'',PROGRAM_ID:'',APP_ORIGIN:'http://localhost:3000',WORKER_MODEL:'qwen/qwen3-coder:free',REVIEWER_MODEL:'qwen/qwen3-coder:free'};
       const result=await promisify(execFile)(process.execPath,[fileURLToPath(new URL('../scripts/preflight.mjs',import.meta.url))],{env}).catch(error=>error);
       assert.equal(result.code,1);const report=JSON.parse(result.stdout);assert.equal(report.available,false);assert.equal(report.checks.database.available,true);assert.ok(report.checks.configuration.missing.includes('OPENROUTER_API_KEY'));assert.ok(!result.stdout.includes('local-test-only'));assert.ok(!result.stdout.includes('postgresql://'));
     });
     const keys=generateKeyPairSync('ed25519'),operator=getAddressDecoder().decode(keys.publicKey.export({type:'spki',format:'der'}).subarray(-32));
-    const config={origin:'http://localhost:15440',operator,worker:(await generateKeyPairSigner()).address,reviewer:(await generateKeyPairSigner()).address,programId:(await generateKeyPairSigner()).address,openrouterKey:'',workerModel:'qwen/qwen3-coder:free',reviewerModel:'qwen/qwen3-coder:free'};
+    const config={origin:'http://localhost:15440',worker:(await generateKeyPairSigner()).address,reviewer:(await generateKeyPairSigner()).address,programId:(await generateKeyPairSigner()).address,openrouterKey:'',workerModel:'qwen/qwen3-coder:free',reviewerModel:'qwen/qwen3-coder:free'};
     const states=new Map();let modelCalls=[];
     const chain={address:async()=> (await generateKeyPairSigner()).address,read:async task=>states.get(task.id)??null,signature:async()=>{throw new Error('Unverified signatures rejected');},readiness:async()=>({available:false,code:'TEST_CHAIN_FIXTURE'})};
     const service=new TaskService(store,chain,config,{model:async role=>{modelCalls.push(role);return role==='worker'?{source,metadata:{returnedModel:'TEST_FIXTURE'}}:{probabilityBps:8500,explanation:'TEST FIXTURE REVIEW',metadata:{returnedModel:'TEST_FIXTURE'}};},modelCheck:async()=>({available:true})});
