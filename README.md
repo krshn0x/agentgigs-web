@@ -144,6 +144,10 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
+## Vercel deployment
+
+The Vercel build deploys the React site and Node API together. See [the deployment guide](VERCEL_DEPLOYMENT.md) for production configuration and moving existing task records.
+
 ## Testing and Verification
 
 The test suite validates contract logic, adversarial WASM execution, and server idempotency:
